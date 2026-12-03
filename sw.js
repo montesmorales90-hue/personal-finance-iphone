@@ -1,7 +1,7 @@
-/* Personal Finance Planner service worker 440982defe14 (generated) */
-const VERSION = "440982defe14";
+/* Personal Finance Planner service worker 98ec9e9fa53d (generated) */
+const VERSION = "98ec9e9fa53d";
 const CACHE = "pf-shell-" + VERSION;
-const ASSETS = ["./","./assets/index-6Q-0_Xoy.js","./assets/index-DzMOBg5n.css","./assets/sql-wasm-Bku9E_kW.wasm","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest"];
+const ASSETS = ["./","./assets/index-BOGWH0Yk.js","./assets/index-BZH6TDpT.js","./assets/index-KcvMakad.css","./assets/ocr-ligjUWLg.js","./assets/sql-wasm-Bku9E_kW.wasm","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest"];
 // Install: cache every app file (each one retried), only then skipWaiting. A failure rejects the install and the browser retries at the next update check.
 self.addEventListener('install', (e) => { e.waitUntil((async () => { const c = await caches.open(CACHE); let last; for (let i = 0; i < 3; i++) { try { await c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' }))); last = null; break; } catch (err) { last = err; } } if (last) throw last; await self.skipWaiting(); })()); });
 // Activate: drop old caches and take control. When this replaces an OLDER version, every open page is told; pages of this generation answer at once
@@ -20,6 +20,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET') return; const u = new URL(r.url); if (u.origin !== location.origin) return; // never touch cross-origin traffic
   e.respondWith((async () => {
     const c = await caches.open(CACHE); const hit = await c.match(r, { ignoreSearch: true }); if (hit) return hit;
+    if (u.pathname.indexOf('/ocr/') >= 0) { const o = await caches.open("pf-ocr-pack"); const oh = await o.match(r, { ignoreSearch: true }); if (oh) return oh; } // scanner files the page downloaded itself
     if (r.mode === 'navigate') { const shell = (await c.match('./index.html')) || (await c.match('./')); if (shell) return shell; }
     return fetch(r); // not part of the app shell: pass through, do NOT cache
   })());
