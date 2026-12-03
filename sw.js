@@ -1,11 +1,21 @@
-/* Personal Finance Planner service worker 23ccbcf458b5 (generated) */
-const VERSION = "23ccbcf458b5";
+/* Personal Finance Planner service worker 440982defe14 (generated) */
+const VERSION = "440982defe14";
 const CACHE = "pf-shell-" + VERSION;
-const ASSETS = ["./","./assets/index-Bmo0AnRK.js","./assets/index-DzMOBg5n.css","./assets/sql-wasm-Bku9E_kW.wasm","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest"];
-// skipWaiting only after every app file is cached. Pages decide when to reload (locked screens reload at once; an unlocked session is never interrupted).
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => { e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith("pf-shell-") && k !== CACHE) await caches.delete(k); await self.clients.claim(); })()); });
-self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); if (e.data === 'VERSION') e.source && e.source.postMessage({ version: VERSION }); });
+const ASSETS = ["./","./assets/index-6Q-0_Xoy.js","./assets/index-DzMOBg5n.css","./assets/sql-wasm-Bku9E_kW.wasm","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest"];
+// Install: cache every app file (each one retried), only then skipWaiting. A failure rejects the install and the browser retries at the next update check.
+self.addEventListener('install', (e) => { e.waitUntil((async () => { const c = await caches.open(CACHE); let last; for (let i = 0; i < 3; i++) { try { await c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' }))); last = null; break; } catch (err) { last = err; } } if (last) throw last; await self.skipWaiting(); })()); });
+// Activate: drop old caches and take control. When this replaces an OLDER version, every open page is told; pages of this generation answer at once
+// (they reload themselves or show the banner). A page that stays silent is an older release whose own "reload" button is broken or absent: it is navigated
+// to the same address so the new files load. Data is written after every change, so a reload loses nothing; the vault simply asks for the password again.
+const acked = new Set();
+self.addEventListener('activate', (e) => { e.waitUntil((async () => {
+  let replaced = false; for (const k of await caches.keys()) if (k.startsWith("pf-shell-") && k !== CACHE) { await caches.delete(k); replaced = true; }
+  await self.clients.claim(); if (!replaced) return;
+  const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }); for (const w of wins) w.postMessage({ type: 'pf-sw-activated', version: VERSION });
+  // Not awaited: navigations are only answered once activation has finished, so waiting for them here would deadlock.
+  setTimeout(async () => { for (const w of wins) if (!acked.has(w.id)) { try { await w.navigate(w.url); } catch (err) { /* page gone or not navigable: nothing to do */ } } }, 3000);
+})()); });
+self.addEventListener('message', (e) => { if (e.data && e.data.type === 'pf-ack' && e.source) acked.add(e.source.id); if (e.data === 'SKIP_WAITING') self.skipWaiting(); if (e.data === 'VERSION') e.source && e.source.postMessage({ version: VERSION }); });
 self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET') return; const u = new URL(r.url); if (u.origin !== location.origin) return; // never touch cross-origin traffic
   e.respondWith((async () => {
