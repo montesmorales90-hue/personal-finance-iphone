@@ -1,7 +1,7 @@
-/* Personal Finance Planner service worker b363efb76389 (generated) */
-const VERSION = "b363efb76389";
+/* Personal Finance Planner service worker 5e4707b646c6 (generated) */
+const VERSION = "5e4707b646c6";
 const CACHE = "pf-shell-" + VERSION;
-const ASSETS = ["./","./assets/index-BZH6TDpT.js","./assets/index-Cz3j76-9.js","./assets/index-DKj22oE6.css","./assets/ocr-DSc4orol.js","./assets/sql-wasm-Bku9E_kW.wasm","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest"];
+const ASSETS = ["./","./assets/index-7ipAkNv9.js","./assets/index-BZH6TDpT.js","./assets/index-Ct1ReR-C.css","./assets/ocr-BnWzDcjX.js","./assets/sql-wasm-Bku9E_kW.wasm","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest"];
 // Install: cache every app file (each one retried), only then skipWaiting. A failure rejects the install and the browser retries at the next update check.
 self.addEventListener('install', (e) => { e.waitUntil((async () => { const c = await caches.open(CACHE); let last; for (let i = 0; i < 3; i++) { try { await c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' }))); last = null; break; } catch (err) { last = err; } } if (last) throw last; await self.skipWaiting(); })()); });
 // Activate: drop old caches and take control. When this replaces an OLDER version, every open page is told; pages of this generation answer at once
